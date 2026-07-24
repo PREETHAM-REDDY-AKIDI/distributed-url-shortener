@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shortify — Distributed URL Shortener & Analytics</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+    <!-- Background Glow Effects -->
+    <div class="bg-glow blob-1"></div>
+    <div class="bg-glow blob-2"></div>
+
+    <!-- Navigation Header -->
+    <header class="navbar">
+        <div class="nav-container">
+            <a href="/dashboard" class="logo">
+                <span class="logo-icon">⚡</span>
+                <span class="logo-text">Shortify<span class="logo-accent">.io</span></span>
+            </a>
+            <div class="nav-actions">
+                <div id="user-section" class="user-section">
+                    <!-- Dynamic auth state rendered by JS -->
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="main-container">
+        <!-- Hero & Shortener Box -->
+        <section class="hero-section">
+            <h1 class="hero-title">Shorten, Share & <span class="gradient-text">Track Links</span></h1>
+            <p class="hero-subtitle">High-performance distributed URL shortener with real-time click analytics and custom aliases.</p>
+
+            <div class="shortener-card glass-panel">
+                <form id="shorten-form" class="shorten-form">
+                    <div class="input-group">
+                        <span class="input-icon">🔗</span>
+                        <input type="url" id="long-url" placeholder="Paste your long URL here (e.g. https://example.com/very-long-link)..." required>
+                        <button type="submit" id="shorten-btn" class="btn btn-primary">
+                            <span>Shorten URL</span>
+                            <span class="btn-arrow">→</span>
+                        </button>
+                    </div>
+
+                    <!-- Expandable Options -->
+                    <div class="options-toggle-wrapper">
+                        <button type="button" id="toggle-options-btn" class="btn-text">
+                            <span>⚡ Advanced Options (Custom Alias & Expiry)</span>
+                            <span id="options-arrow">▼</span>
+                        </button>
+                    </div>
+
+                    <div id="advanced-options" class="advanced-options hidden">
+                        <div class="grid-2">
+                            <div class="field-group">
+                                <label for="custom-alias">Custom Alias (Optional)</label>
+                                <div class="prefix-input">
+                                    <span class="prefix">shortify.io/</span>
+                                    <input type="text" id="custom-alias" placeholder="my-custom-link" pattern="[a-zA-Z0-9_-]{3,30}">
+                                </div>
+                            </div>
+                            <div class="field-group">
+                                <label for="expires-at">Expiration Date (Optional)</label>
+                                <input type="datetime-local" id="expires-at">
+                            </div>
+                        </div>
+                    </div>
+                </form>
+
+                <!-- Result Box -->
+                <div id="result-card" class="result-card hidden">
+                    <div class="result-header">
+                        <span class="badge badge-success">✨ Short Link Created!</span>
+                    </div>
+                    <div class="result-body">
+                        <div class="short-url-box">
+                            <a id="result-url" href="#" target="_blank" class="short-url-link"></a>
+                            <button id="copy-btn" class="btn btn-secondary btn-sm">📋 Copy</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dashboard Section (Tabbed) -->
+        <section class="dashboard-section">
+            <div class="tabs-header">
+                <button class="tab-btn active" data-tab="links-tab">📌 My Short Links</button>
+                <button class="tab-btn" data-tab="analytics-tab" id="analytics-tab-btn">📊 Detailed Analytics</button>
+                <button class="tab-btn admin-only hidden" data-tab="admin-tab" id="admin-tab-btn">🛡️ Admin Control</button>
+            </div>
+
+            <!-- Links Tab -->
+            <div id="links-tab" class="tab-content active">
+                <div class="card glass-panel">
+                    <div class="card-header">
+                        <h2>Your Shortened URLs</h2>
+                        <button id="refresh-links-btn" class="btn btn-secondary btn-sm">🔄 Refresh</button>
+                    </div>
+                    <div id="links-container" class="links-grid">
+                        <div class="loading-spinner">Loading your links...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics Tab -->
+            <div id="analytics-tab" class="tab-content">
+                <div class="card glass-panel">
+                    <div class="card-header">
+                        <div>
+                            <h2 id="analytics-title">Click Analytics Dashboard</h2>
+                            <p class="text-muted" id="analytics-subtitle">Select a link from 'My Short Links' or view aggregate data</p>
+                        </div>
+                        <select id="url-selector" class="select-input">
+                            <option value="">Select a URL to inspect...</option>
+                        </select>
+                    </div>
+
+                    <div id="analytics-body" class="analytics-body">
+                        <div class="placeholder-state">
+                            <span class="icon-lg">📊</span>
+                            <p>Select a shortened URL to view detailed traffic breakdown and device distribution.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Admin Tab -->
+            <div id="admin-tab" class="tab-content">
+                <div class="card glass-panel">
+                    <div class="card-header">
+                        <h2>System-wide Administration</h2>
+                    </div>
+
+                    <div id="admin-stats-grid" class="admin-stats-grid">
+                        <!-- Populated by JS -->
+                    </div>
+
+                    <div class="mt-6">
+                        <h3>System Users</h3>
+                        <div id="admin-users-table" class="table-container mt-3">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Auth Modal -->
+    <div id="auth-modal" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-card glass-panel">
+            <button class="modal-close" id="modal-close-btn">&times;</button>
+
+            <!-- Login Form -->
+            <div id="login-view" class="auth-view">
+                <h2>Welcome Back</h2>
+                <p class="text-muted">Login to manage your links and access click analytics.</p>
+                <form id="login-form" class="auth-form">
+                    <div class="field-group">
+                        <label for="login-email">Email Address</label>
+                        <input type="email" id="login-email" required placeholder="user@example.com">
+                    </div>
+                    <div class="field-group">
+                        <label for="login-password">Password</label>
+                        <input type="password" id="login-password" required placeholder="••••••••">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Login</button>
+                </form>
+                <p class="auth-switch">Don't have an account? <a href="#" id="switch-to-register">Register here</a></p>
+            </div>
+
+            <!-- Register Form -->
+            <div id="register-view" class="auth-view hidden">
+                <h2>Create Account</h2>
+                <p class="text-muted">Sign up for unlimited link creation and click analytics.</p>
+                <form id="register-form" class="auth-form">
+                    <div class="field-group">
+                        <label for="reg-email">Email Address</label>
+                        <input type="email" id="reg-email" required placeholder="user@example.com">
+                    </div>
+                    <div class="field-group">
+                        <label for="reg-username">Username</label>
+                        <input type="text" id="reg-username" required placeholder="johndoe" pattern="[a-zA-Z0-9_-]{3,50}">
+                    </div>
+                    <div class="field-group">
+                        <label for="reg-password">Password</label>
+                        <input type="password" id="reg-password" required minlength="8" placeholder="At least 8 characters">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+                </form>
+                <p class="auth-switch">Already have an account? <a href="#" id="switch-to-login">Login here</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
